@@ -1,24 +1,32 @@
-# Real Estate Management System
+# Hospital Management System
 
-A complete Real Estate Management System developed using PHP, MySQL, HTML, CSS, JavaScript, Bootstrap, and Firebase integration.
+A complete Hospital Management and Centralized Patient Health Record System developed using Node.js, Express.js, Firebase Realtime Database, HTML5, CSS3, JavaScript, and Bootstrap.
 
-This project provides a modern property listing platform where users, agents, and admins can manage properties, communicate with customers, and handle real estate operations online.
+This system allows Admins, Doctors, Labs, and Patients to securely manage medical records, prescriptions, reports, and patient information through a role-based dashboard system.
 
 ---
 
 # Project Structure
 
 ```txt
-project-folder/
+cloud-patient-record-system/
 │
 ├── backend/
+│   ├── middleware/
+│   ├── routes/
 │   ├── firebase/
 │   │   └── config.js
 │   ├── .env
-│   └── backend files
+│   ├── server.js
+│   └── package.json
 │
 ├── frontend/
-│   └── frontend files
+│   ├── admin/
+│   ├── auth/
+│   ├── doctor/
+│   ├── lab/
+│   ├── patient/
+│   └── assets/
 │
 ├── index.html
 ├── README.md
@@ -27,127 +35,134 @@ project-folder/
 
 ---
 
-# Main Website Features
+# Main Features
 
-## Home Page
-- Responsive Hero Banner
-- Display all listed properties
-- Featured property section
-- Search properties easily
-
-## Property Search System
-Users can search properties based on:
-- Country
-- City
-- Property Type
-  - House
-  - Shop
-  - Apartment
-  - Office
-  - Commercial Property
-  - Land
-
----
-
-# Authentication System
-
-## User Authentication
-- User Registration
-- User Login
-- Secure Email & Password Login
-
-## Agent Authentication
-- Agent Registration
-- Agent Login
-
-## Admin Authentication
-- Admin Login
-
----
-
-# User Dashboard Features
-
-After login, users can:
-
-## Property Management
-- Add new properties
-- Upload multiple property images
-- Add property details
-- Assign agents to properties
-
-## Communication System
-Customers can directly chat with:
-- Property Owner
-- Assigned Agent
-
-## Profile Management
-- Update profile information
-- Manage account details
-
----
-
-# Agent Dashboard Features
-
-Agents can:
-
-## Assigned Properties
-- Manage properties assigned to them
-
-## Client Properties
-- Add client properties for sale
-- Upload property images and details
-
-## Communication
-- Chat with customers
-- Chat with property owners
-
-## Profile Management
-- Update profile details
+## Authentication System
+- Secure Login & Registration
+- Role-Based Access Control (RBAC)
+- Password Hashing using bcrypt
+- Session Management
 
 ---
 
 # Admin Panel Features
 
-Admin has complete control over the system.
+Admin has complete system control.
 
-## Property Management
-- View all listed properties
-- Manage property listings
-
-## Country & City Management
-- Select which countries are allowed
-- Select which cities users can list properties in
-
-## User & Agent Management
-- Manage users
-- Manage agents
-
-## Staff & Admin Management
-- Add new staff
+## Admin Management
 - Add new admins
+- Manage admin accounts
+
+## Doctor Management
+- Add and manage doctors
+
+## Lab Management
+- Add and manage labs
+
+## Approval System
+- Approve pending user accounts
+
+## Dashboard
+- View complete hospital statistics
+- Monitor system activities
 
 ---
 
-# Technologies Used
+# Doctor Panel Features
 
-- PHP
-- MySQL
-- HTML5
-- CSS3
-- Bootstrap
-- JavaScript
-- Firebase
-- Node.js (Backend Services)
+Doctors can:
+
+## Patient Management
+- View patient details
+- Access patient medical history
+
+## Prescription System
+- Add prescriptions
+- Manage diagnoses and medicines
+
+## QR Scanner
+- Scan patient QR codes
+- Instantly access patient records
+
+## Profile Management
+- Update doctor profile
+
+---
+
+# Lab Panel Features
+
+Labs can:
+
+## Upload Reports
+- Upload patient medical reports
+- Manage lab records
+
+## Dashboard
+- View uploaded reports
+- Manage patient test records
+
+## Profile Management
+- Update lab profile
+
+---
+
+# Patient Panel Features
+
+Patients can:
+
+## View Medical Records
+- Access prescriptions
+- Access lab reports
+- View complete health records
+
+## QR Code System
+- Generate and download QR code
+
+## Profile Management
+- Update personal information
+
+---
+
+# QR Code & Record System
+
+The system includes a QR-based patient identification system.
+
+## Features
+- QR Code Scanning
+- Instant Patient Lookup
+- Secure Medical Record Access
+- Fast Report Retrieval
 
 ---
 
 # Security Features
 
+- Password Hashing using bcrypt
+- Firebase Secure Data Storage
 - Role-Based Authentication
-- Secure Login System
-- Environment Variables using `.env`
-- Firebase Configuration Protection
-- Protected Backend Routes
+- Protected Backend APIs
+- Environment Variable Protection
+
+---
+
+# Technologies Used
+
+## Frontend
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap
+
+## Backend
+- Node.js
+- Express.js
+
+## Database
+- Firebase Realtime Database
+
+## Security
+- bcrypt.js
+- JWT Authentication
 
 ---
 
@@ -156,16 +171,21 @@ Admin has complete control over the system.
 ## Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/real-estate-management-system.git
+git clone https://github.com/YOUR_USERNAME/Hospital-management-system.git
 ```
 
-## Install Dependencies
+---
+
+# Install Backend Dependencies
 
 ```bash
+cd backend
 npm install
 ```
 
-## Configure Environment Variables
+---
+
+# Configure Environment Variables
 
 Create `.env` file inside backend folder.
 
@@ -173,17 +193,15 @@ Example:
 
 ```env
 PORT=5000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=real_estate
+JWT_SECRET=your_secret_key
+FIREBASE_DATABASE_URL=your_database_url
 ```
 
 ---
 
 # Firebase Configuration
 
-Add Firebase configuration inside:
+Add Firebase credentials inside:
 
 ```txt
 backend/firebase/config.js
@@ -191,16 +209,15 @@ backend/firebase/config.js
 
 ---
 
-# Run Project
-
-## Backend
+# Run Backend Server
 
 ```bash
-cd backend
 npm start
 ```
 
-## Frontend
+---
+
+# Run Frontend
 
 Open:
 
@@ -208,18 +225,18 @@ Open:
 index.html
 ```
 
-or run with local server.
+or run using Live Server.
 
 ---
 
 # Future Improvements
 
-- Online Property Booking
-- Google Maps Integration
-- Payment Gateway
-- Push Notifications
-- Mobile App
-- AI Property Recommendations
+- Video Consultation
+- Online Appointment Booking
+- AI Disease Prediction
+- SMS & Email Notifications
+- Mobile Application
+- Payment Integration
 
 ---
 
