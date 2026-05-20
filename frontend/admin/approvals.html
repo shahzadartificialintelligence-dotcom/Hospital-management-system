@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Approvals | CPHR Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --danger: #ef4444; --success: #10b981; --warning: #f59e0b; --bg: #f8fafc; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header { background: white; padding: 15px 5%; display: flex; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .back-btn { text-decoration: none; color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 8px 15px; border-radius: 8px; background: #e2e8f0; margin-right: 20px;}
+
+        .section-title { max-width: 1200px; margin: 20px auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .search-container { position: relative; width: 300px; }
+        .search-container input { width: 100%; padding: 10px 15px; border-radius: 20px; border: 1px solid #ddd; outline: none; }
+
+        .container { max-width: 1200px; margin: auto; padding: 0 20px; display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; align-items: center; }
+        
+        .patient-info b { color: var(--primary); font-size: 0.8rem; text-transform: uppercase; }
+        .doctor-tag { background: #eff6ff; padding: 10px; border-radius: 8px; border-left: 4px solid var(--primary); }
+        
+        select { padding: 8px; border-radius: 6px; border: 1px solid #ddd; width: 100%; }
+        .actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .btn { border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; color: white; font-weight: 600; font-size: 0.85rem; }
+        .btn-approve { background: var(--success); }
+        .btn-pending { background: var(--warning); }
+        .btn-delete { background: var(--danger); }
+        
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+
+        @media (max-width: 900px) { .card { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h3 style="color: var(--primary);">Patient Management & Approvals</h3>
+</header>
+
+<div class="section-title">
+    <h2><i class="fas fa-clock" style="color: var(--warning);"></i> Pending Approvals</h2>
+</div>
+<div class="container" id="pendingList"></div>
+
+<hr style="max-width: 1200px; margin: 40px auto; border: 0; border-top: 2px dashed #ddd;">
+
+<div class="section-title">
+    <h2><i class="fas fa-check-circle" style="color: var(--success);"></i> Approved Patients</h2>
+    <div class="search-container">
+        <input type="text" id="searchInput" onkeyup="filterPatients()" placeholder="Search CPHR-000000">
+    </div>
+</div>
+<div class="container" id="approvedList"></div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+const API_URL = "http://localhost:5000/api/admin";
+let doctors = [];
+
+const searchInput = document.getElementById('searchInput');
+searchInput.value = "CPHR-";
+searchInput.addEventListener('input', function(e) {
+    if (!this.value.startsWith("CPHR-")) {
+        this.value = "CPHR-";
+    }
+    if (this.value.length > 11) {
+        this.value = this.value.slice(0, 11);
+    }
+});
+
+async function loadData() {
+    const dRes = await fetch(`${API_URL}/doctors`, { headers: { userid: user.id, role: user.role }});
+    doctors = await dRes.json();
+
+    const pRes = await fetch(`${API_URL}/pending`, { headers: { userid: user.id, role: user.role }});
+    const pending = await pRes.json();
+    renderPending(pending);
+
+    const aRes = await fetch(`${API_URL}/approved-patients`, { headers: { userid: user.id, role: user.role }});
+    const approved = await aRes.json();
+    renderApproved(approved);
+}
+
+function renderPending(data) {
+    const list = document.getElementById("pendingList");
+    list.innerHTML = data.length === 0 ? "<p>No pending approvals.</p>" : "";
+    data.forEach(u => {
+        list.innerHTML += `
+            <div class="card">
+                <div class="patient-info">
+                    <b>Patient Details</b>
+                    <p><strong>${u.name}</strong></p>
+                    <p><small>CNIC: ${u.cnic}</small></p>
+                    <p><small>Disease: ${u.disease}</small></p>
+                </div>
+                <div>
+                    <select id="doc-${u.id}">
+                        <option value="">Assign Doctor</option>
+                        ${doctors.map(d => `<option value="${d.id}">${d.name} (${d.speciality})</option>`).join("")}
+                    </select>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-approve" onclick="approve('${u.id}')">Approve & Assign</button>
+                    <button class="btn btn-delete" onclick="deletePatient('${u.id}')"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+    });
+}
+
+function renderApproved(data) {
+    const list = document.getElementById("approvedList");
+    list.innerHTML = "";
+    data.forEach(u => {
+        const doc = doctors.find(d => d.id === u.doctorId) || {name: "Unknown", speciality: "N/A", phone: "N/A"};
+        list.innerHTML += `
+            <div class="card patient-row" data-hid="${u.healthId}">
+                <div class="patient-info">
+                    <b>HID: ${u.healthId}</b>
+                    <p>Name: ${u.name}</p>
+                    <p>F.Name: ${u.fatherName || 'N/A'}</p>
+                    <p>CNIC: ${u.cnic}</p>
+                    <p>Phone: ${u.phone}</p>
+                    <p>Disease: ${u.disease}</p>
+                </div>
+                <div class="doctor-tag">
+                    <b>Assigned Doctor</b>
+                    <p>Dr. ${doc.name}</p>
+                    <p><small>${doc.speciality}</small></p>
+                    <p><small><i class="fas fa-phone"></i> ${doc.phone}</small></p>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-pending" onclick="updateStatus('${u.id}', 'pending')">Set Pending</button>
+                    <button class="btn btn-delete" onclick="deletePatient('${u.id}')"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+    });
+}
+
+async function approve(id) {
+    const doctorId = document.getElementById("doc-" + id).value;
+    if (!doctorId) return alert("Select a doctor");
+    const res = await fetch(`${API_URL}/approve-patient`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", userid: user.id, role: user.role },
+        body: JSON.stringify({ patientId: id, doctorId })
+    });
+    alert(await res.text());
+    loadData();
+}
+
+async function updateStatus(patientId, status) {
+    const res = await fetch(`${API_URL}/update-patient-status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", userid: user.id, role: user.role },
+        body: JSON.stringify({ patientId, status })
+    });
+    alert(await res.text());
+    loadData();
+}
+
+async function deletePatient(id) {
+    if(!confirm("Delete this patient record?")) return;
+    const res = await fetch(`${API_URL}/delete-patient/${id}`, {
+        method: "DELETE",
+        headers: { userid: user.id, role: user.role }
+    });
+    alert(await res.text());
+    loadData();
+}
+
+function filterPatients() {
+    const query = document.getElementById("searchInput").value.toUpperCase();
+    const rows = document.querySelectorAll(".patient-row");
+    rows.forEach(row => {
+        const hid = row.getAttribute("data-hid").toUpperCase();
+        row.style.display = hid.includes(query) ? "grid" : "none";
+    });
+}
+
+loadData();
+</script>
+</body>
+</html>

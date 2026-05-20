@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CPHR</title>
+<link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --header-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-light); 
+            min-height: 100vh;
+        }
+
+        header {
+            height: var(--header-height);
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .admin-info i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.85;
+        }
+
+        .main-wrapper {
+            padding-top: calc(var(--header-height) + 40px);
+            display: flex;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        .dashboard-container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h2 { 
+            color: var(--text-dark); 
+            margin-bottom: 30px; 
+            font-weight: 700;
+        }
+
+        .menu-links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-btn { 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px; 
+            background: var(--primary); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 10px;
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+            position: relative;
+        }
+
+        .nav-btn:hover { 
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .highlight-pending {
+            background: var(--danger) !important;
+            animation: pulse 2s infinite;
+        }
+
+        .badge {
+            background: white;
+            color: var(--danger);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .nav-btn i { margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="admin-info">
+        <i class="fas fa-user-circle"></i>
+        <span>Welcome, <span id="adminName">Admin</span></span>
+    </div>
+    <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+</header>
+
+<div class="main-wrapper">
+    <div class="dashboard-container">
+        <i class="fas fa-user-shield" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+        <h2>Admin Control Panel</h2>
+
+        <div class="menu-links">
+            <a href="approvals.html" class="nav-btn" id="approveLink">
+                <span><i class="fas fa-check-circle"></i> Approve Users</span>
+                <span class="badge" id="pendingBadge">0</span>
+            </a>
+
+            <a href="manage-doctors.html" class="nav-btn">
+                <span><i class="fas fa-user-md"></i> Manage Doctors</span>
+            </a>
+
+            <a href="manage-labs.html" class="nav-btn">
+                <span><i class="fas fa-microscope"></i> Manage Labs</span>
+            </a>
+
+            <a href="manage-admins.html" class="nav-btn">
+                <span><i class="fas fa-users-cog"></i> Manage Admins</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "admin") {
+    alert("Access Denied");
+    window.location.href = "../auth/login.html";
+} else {
+    document.getElementById("adminName").innerText = user.name || "Administrator";
+}
+
+function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "../auth/login.html";
+}
+
+async function checkPendingStatus() {
+    try {
+        const res = await fetch("http://localhost:5000/api/admin/pending", {
+            method: "GET",
+            headers: {
+                "userid": user.id,
+                "role": user.role
+            }
+        });
+
+        if (res.ok) {
+            const pendingList = await res.json();
+            const count = pendingList.length;
+
+            if (count > 0) {
+                const approveBtn = document.getElementById("approveLink");
+                const badge = document.getElementById("pendingBadge");
+                
+                approveBtn.classList.add("highlight-pending");
+                badge.innerText = count + " NEW";
+                badge.style.display = "inline-block";
+            }
+        }
+    } catch (err) {
+        console.error("Failed to check pending status", err);
+    }
+}
+
+checkPendingStatus();
+</script>
+
+</body>
+</html>

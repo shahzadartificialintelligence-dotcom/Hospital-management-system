@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; --danger: #ef4444; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        .back-btn {
+            text-decoration: none; color: var(--text); font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 15px; border-radius: 8px; background: #e2e8f0;
+        }
+
+        .container { max-width: 800px; margin: auto; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        
+        h2 { margin-bottom: 25px; font-size: 1.4rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        
+        input { 
+            width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; 
+            outline: none; font-size: 1rem; background: #fcfdfe;
+        }
+        input:focus { border-color: var(--primary); background: white; }
+        input[readonly] { background: #f1f5f9; cursor: not-allowed; }
+
+        .btn {
+            width: 100%; padding: 12px; border: none; border-radius: 8px; 
+            font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .btn-update { background: var(--primary); color: white; }
+        .btn-update:hover { background: #1e40af; }
+        
+        .btn-password { background: #1e293b; color: white; margin-top: 10px; }
+        .btn-password:hover { background: #0f172a; }
+
+        .section-divider { border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2><i class="fas fa-user-circle"></i> Profile Details</h2>
+        
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="profName" placeholder="Enter Name">
+        </div>
+
+        <div class="form-group">
+            <label>Email Address (Cannot Change)</label>
+            <input type="email" id="profEmail" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Speciality</label>
+            <input type="text" id="profSpeciality" placeholder="e.g. Cardiologist">
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" id="profPhone" placeholder="Enter Phone">
+        </div>
+
+        <button class="btn btn-update" onclick="updateProfile()">Update Profile Information</button>
+    </div>
+
+    <div class="card">
+        <h2><i class="fas fa-lock"></i> Security & Password</h2>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 20px;">
+            To change your password, please verify your current one first.
+        </p>
+
+        <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="oldPass" placeholder="••••••••">
+        </div>
+
+        <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPass" placeholder="Enter at least 6 characters">
+        </div>
+
+        <button class="btn btn-password" onclick="changePassword()">Change Password</button>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+const API_URL = "http://localhost:5000/api/doctor";
+
+if (!user) window.location.href = "../auth/login.html";
+
+function init() {
+    document.getElementById("profName").value = user.name || "";
+    document.getElementById("profEmail").value = user.email || "";
+    document.getElementById("profSpeciality").value = user.speciality || "";
+    document.getElementById("profPhone").value = user.phone || "";
+}
+
+// 2. Update Basic Info
+async function updateProfile() {
+    const name = document.getElementById("profName").value;
+    const phone = document.getElementById("profPhone").value;
+    const speciality = document.getElementById("profSpeciality").value;
+
+    try {
+        const res = await fetch(`${API_URL}/update-profile`, {
+            method: "PUT",
+            headers: { 
+                "Content-Type": "application/json",
+                "userid": user.id,
+                "role": user.role
+            },
+            body: JSON.stringify({ name, phone, speciality })
+        });
+
+        if (res.ok) {
+            user.name = name;
+            user.phone = phone;
+            user.speciality = speciality;
+            localStorage.setItem("user", JSON.stringify(user));
+            
+            alert("Profile updated successfully!");
+        } else {
+            alert("Update failed.");
+        }
+    } catch (err) {
+        alert("Server error.");
+    }
+}
+
+async function changePassword() {
+    const oldPassword = document.getElementById("oldPass").value;
+    const newPassword = document.getElementById("newPass").value;
+
+    if (newPassword.length < 6) return alert("New password must be 6+ characters");
+
+    try {
+        const res = await fetch(`${API_URL}/change-password`, {
+            method: "PATCH",
+            headers: { 
+                "Content-Type": "application/json",
+                "userid": user.id,
+                "role": user.role
+            },
+            body: JSON.stringify({ oldPassword, newPassword })
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+        if (res.ok) {
+            document.getElementById("oldPass").value = "";
+            document.getElementById("newPass").value = "";
+        }
+    } catch (err) {
+        alert("Error changing password.");
+    }
+}
+
+init();
+</script>
+
+</body>
+</html>

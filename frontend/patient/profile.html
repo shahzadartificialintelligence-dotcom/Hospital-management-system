@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --bg: #f1f5f9; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
+        }
+        .back-btn { text-decoration: none; color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: #e2e8f0; font-size: 0.9rem; }
+
+        .container { max-width: 600px; margin: 30px auto; padding: 0 20px; }
+        
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        
+        .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: var(--primary); font-weight: 700; font-size: 1.1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; color: #64748b; margin-bottom: 5px; }
+        
+        input {
+            width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+            font-size: 0.95rem; transition: 0.2s; background: #f8fafc;
+        }
+        input:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1); }
+        input[readonly] { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+
+        .btn {
+            width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 700;
+            cursor: pointer; transition: 0.2s; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-update { background: var(--primary); color: white; margin-top: 10px; }
+        .btn-update:hover { background: #0e7490; }
+        
+        .btn-password { background: #1e293b; color: white; }
+        .btn-password:hover { background: #0f172a; }
+
+        .health-id-box { background: #ecfeff; border: 1px dashed var(--primary); padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 20px; }
+        .health-id-box small { color: var(--primary); font-weight: 700; display: block; font-size: 0.7rem; text-transform: uppercase; }
+        .health-id-box span { font-weight: 800; font-size: 1.1rem; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <h3 style="flex-grow: 1;">Edit Profile</h3>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="section-header"><i class="fas fa-user-edit"></i> Personal Information</div>
+        <div id="profile-content">
+            <div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-header"><i class="fas fa-shield-alt"></i> Security & Password</div>
+        
+        <div class="form-group">
+            <label>Current Password</label>
+            <input id="currentPassword" type="password" placeholder="••••••••">
+        </div>
+
+        <div class="form-group">
+            <label>New Password</label>
+            <input id="newPassword" type="password" placeholder="Min. 6 characters">
+        </div>
+
+        <button class="btn btn-password" onclick="changePassword()">
+            <i class="fas fa-key"></i> Update Password
+        </button>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) window.location.href = "../auth/login.html";
+
+async function loadProfile() {
+    try {
+        const res = await fetch(`http://localhost:5000/api/patient/profile`, {
+            headers: { userid: user.id, role: user.role }
+        });
+
+        if (!res.ok) throw new Error();
+        const p = await res.json();
+
+        document.getElementById("profile-content").innerHTML = `
+            <div class="health-id-box">
+                <small>Digital Health ID</small>
+                <span>${p.healthId || "Not Assigned"}</span>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input id="name" value="${p.name || ""}">
+            </div>
+
+            <div class="form-group">
+                <label>Father's Name</label>
+                <input id="fatherName" value="${p.fatherName || ""}">
+            </div>
+
+            <div class="form-group">
+                <label>CNIC Number</label>
+                <input id="cnic" value="${p.cnic || ""}">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input id="phone" value="${p.phone || ""}">
+            </div>
+
+            <div class="form-group">
+                <label>Residential Address</label>
+                <input id="address" value="${p.address || ""}">
+            </div>
+
+            <button class="btn btn-update" onclick="updateProfile()">
+                <i class="fas fa-check-circle"></i> Save Changes
+            </button>
+        `;
+    } catch (err) {
+        document.getElementById("profile-content").innerHTML = "<p style='color:red;'>Error loading profile.</p>";
+    }
+}
+
+async function updateProfile() {
+    const data = {
+        name: document.getElementById("name").value,
+        fatherName: document.getElementById("fatherName").value,
+        cnic: document.getElementById("cnic").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value,
+    };
+
+    const res = await fetch(`http://localhost:5000/api/patient/update-profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", userid: user.id, role: user.role },
+        body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+        alert("Success: Profile updated!");
+        user.name = data.name;
+        localStorage.setItem("user", JSON.stringify(user));
+        loadProfile();
+    } else {
+        alert("Update failed.");
+    }
+}
+
+async function changePassword() {
+    const currentPassword = document.getElementById("currentPassword").value;
+    const newPassword = document.getElementById("newPassword").value;
+
+    if (!currentPassword || !newPassword) return alert("Fill both fields");
+
+    const res = await fetch("http://localhost:5000/api/patient/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", userid: user.id, role: user.role },
+        body: JSON.stringify({ currentPassword, newPassword })
+    });
+
+    if (res.ok) {
+        alert("Success: Password changed!");
+        document.getElementById("currentPassword").value = "";
+        document.getElementById("newPassword").value = "";
+    } else {
+        const text = await res.text();
+        alert("Error: " + text);
+    }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --secondary: #3b82f6; --bg: #f8fafc; --text: #1e293b; --danger: #ef4444; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+        header {
+            background: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .welcome-text { font-weight: 600; color: var(--text); }
+        .doctor-name { color: var(--primary); }
+
+        .header-right { display: flex; gap: 12px; }
+
+        .btn-scan {
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-scan:hover { background: #1e40af; transform: translateY(-1px); }
+
+        .btn-profile {
+            text-decoration: none;
+            background: #e2e8f0;
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-profile:hover { background: #cbd5e1; }
+
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container { max-width: 1000px; margin: auto; padding: 0 20px; }
+        
+        .search-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        #searchHealthId {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #searchHealthId:focus { border-color: var(--primary); }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); }
+
+        .patient-info h3 { font-size: 1.2rem; margin-bottom: 5px; }
+        .patient-info p { color: #64748b; font-size: 0.9rem; }
+        .hid-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-view:hover { background: #1e40af; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div class="welcome-text">
+            Welcome, <span class="doctor-name" id="docNameDisplay">Doctor</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="scanner.html" class="btn-scan">
+            <i class="fas fa-qrcode"></i> Scan QR Code
+        </a>
+        <a href="profile.html" class="btn-profile">
+            <i class="fas fa-user-md"></i> My Profile
+        </a>
+        <button class="btn-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="search-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input 
+                type="text" 
+                id="searchHealthId" 
+                placeholder="Search Health ID" 
+                value="CPHR-" 
+                oninput="searchPatient()"
+            >
+        </div>
+        <p style="font-size: 0.8rem; color: #64748b;">Enter 6 digits to filter</p>
+    </div>
+
+    <h2 style="margin-bottom: 20px; font-size: 1.4rem;">Assigned Patients</h2>
+    <div id="patients"></div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "doctor") {
+    alert("Access Denied");
+    window.location.href = "../auth/login.html";
+}
+
+document.getElementById("docNameDisplay").innerText = "Dr. " + (user.name || "Provider");
+
+let allPatients = [];
+
+async function loadPatients() {
+    try {
+        const res = await fetch("http://localhost:5000/api/doctor/patients", {
+            headers: { userid: user.id, role: user.role }
+        });
+        const data = await res.json();
+        allPatients = data;
+        renderPatients(data);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function renderPatients(data) {
+    const container = document.getElementById("patients");
+    container.innerHTML = "";
+
+    if (data.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center; padding: 40px; color: #94a3b8;">
+                <i class="fas fa-user-slash fa-3x" style="margin-bottom:10px;"></i>
+                <p>No assigned patients found</p>
+            </div>`;
+        return;
+    }
+
+    data.forEach(p => {
+        container.innerHTML += `
+            <div class="card">
+                <div class="patient-info">
+                    <span class="hid-badge">${p.healthId || 'N/A'}</span>
+                    <h3 style="margin-top:8px;">${p.name}</h3>
+                    <p><b>Diagnosis:</b> ${p.disease || 'General Checkup'}</p>
+                </div>
+                <div>
+                    <button class="btn-view" onclick="viewPatient('${p.id}')">
+                        View Records
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function searchPatient() {
+    let input = document.getElementById("searchHealthId");
+    let value = input.value.replace("CPHR-", "").replace(/\D/g, "").substring(0, 6);
+    input.value = "CPHR-" + value;
+
+    if (value.length < 6) {
+        renderPatients(allPatients);
+        return;
+    }
+
+    const fullId = "CPHR-" + value.trim();
+    const filtered = allPatients.filter(p => p.healthId && p.healthId.trim() === fullId);
+
+    if (filtered.length === 0) {
+        document.getElementById("patients").innerHTML = `
+            <p style="text-align:center; color: var(--danger); margin-top:20px;">
+                Patient with ID ${fullId} not found.
+            </p>`;
+        return;
+    }
+    renderPatients(filtered);
+}
+
+function viewPatient(id) {
+    window.location.href = `patients.html?id=${id}`;
+}
+
+function logout() {
+    if(confirm("Are you sure you want to logout?")) {
+        localStorage.removeItem("user");
+        window.location.href = "../auth/login.html";
+    }
+}
+
+loadPatients();
+</script>
+
+</body>
+</html>

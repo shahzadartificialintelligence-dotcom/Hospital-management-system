@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Prescription | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; --danger: #ef4444; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        .back-btn {
+            text-decoration: none; color: var(--text); font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 15px; border-radius: 8px; background: #e2e8f0;
+        }
+
+        .container { max-width: 700px; margin: auto; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        h2 { margin-bottom: 25px; font-size: 1.4rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        h3 { font-size: 1.1rem; margin-top: 20px; color: #64748b; }
+
+        label { display: block; margin: 15px 0 5px; font-weight: 600; font-size: 0.9rem; }
+        input, textarea, select { 
+            width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; 
+            outline: none; font-size: 1rem; background: #fcfdfe; transition: 0.2s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--primary); background: white; }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .btn-save {
+            width: 100%; padding: 14px; border: none; border-radius: 8px; 
+            background: var(--primary); color: white; font-weight: 700; 
+            cursor: pointer; margin-top: 25px; font-size: 1rem;
+        }
+        .btn-save:hover { background: #1e40af; }
+
+        .lab-section {
+            margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0;
+        }
+        .btn-load-labs {
+            background: #64748b; color: white; border: none; padding: 6px 12px;
+            border-radius: 6px; font-size: 0.8rem; cursor: pointer; margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2><i class="fas fa-file-medical"></i> Add Prescription</h2>
+        
+        <label>Disease/Diagnosis *</label>
+        <input id="disease" placeholder="Enter patient disease">
+
+        <label>Medical Description *</label>
+        <textarea id="description" placeholder="Type medicine instructions, dosage, or advice..."></textarea>
+
+        <div class="lab-section">
+            <h3><i class="fas fa-flask"></i> Optional Lab Test</h3>
+            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">If no test is needed, leave this section blank.</p>
+            
+            <button class="btn-load-labs" onclick="loadLabs()">
+                <i class="fas fa-sync-alt"></i> Load Available Labs
+            </button>
+
+            <select id="labSelect">
+                <option value="">-- No Lab Selected --</option>
+            </select>
+
+            <label>Test Name</label>
+            <input id="testName" placeholder="e.g. Blood Sugar, X-Ray">
+
+            <label>Test Instructions</label>
+            <textarea id="testDesc" placeholder="Any specific requirements for the lab specialist..."></textarea>
+        </div>
+
+        <button class="btn-save" onclick="savePrescription()">
+            <i class="fas fa-save"></i> Save Prescription
+        </button>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) window.location.href = "../auth/login.html";
+
+const patientId = new URLSearchParams(window.location.search).get("id");
+const API_URL = "http://localhost:5000/api/doctor";
+
+// 1. LOAD LABS
+async function loadLabs() {
+    try {
+        const res = await fetch(`${API_URL}/lab`, {
+            headers: { userid: user.id, role: user.role }
+        });
+
+        if (!res.ok) throw new Error("Could not load labs");
+
+        const labs = await res.json();
+        const select = document.getElementById("labSelect");
+        select.innerHTML = '<option value="">-- Select Lab --</option>';
+
+        labs.forEach(lab => {
+            select.innerHTML += `<option value="${lab.id}">${lab.name}</option>`;
+        });
+        alert("Labs loaded successfully.");
+    } catch (err) {
+        alert("Error loading labs. Make sure you are authorized.");
+    }
+}
+
+async function savePrescription() {
+    const disease = document.getElementById("disease").value.trim();
+    const description = document.getElementById("description").value.trim();
+
+    const labId = document.getElementById("labSelect").value;
+    const testName = document.getElementById("testName").value.trim();
+    const testDesc = document.getElementById("testDesc").value.trim();
+
+    if (!disease || !description) {
+        alert("Disease and Description are required fields.");
+        return;
+    }
+
+    let testData = null;
+    if (labId && testName) {
+        testData = {
+            labId,
+            testName,
+            testDesc,
+            labTest: "pending"
+        };
+    }
+
+    const payload = {
+        patientId,
+        doctorId: user.id,
+        doctorName: user.name,
+        disease,
+        description,
+        test: testData, 
+        date: new Date().toISOString()
+    };
+
+    try {
+        const res = await fetch(`${API_URL}/add-prescription`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                userid: user.id,
+                role: user.role
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert("Prescription saved and added to history.");
+            window.location.href = "dashboard.html";
+        } else {
+            alert("Error saving prescription. Please try again.");
+        }
+    } catch (err) {
+        alert("Network error. Could not connect to server.");
+    }
+}
+</script>
+
+</body>
+</html>

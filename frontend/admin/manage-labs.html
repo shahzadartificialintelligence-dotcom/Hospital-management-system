@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Labs | CPHR Admin</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2563eb; --danger: #ef4444; --success: #10b981; --warning: #f59e0b; --bg: #f8fafc; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+        header {
+            background: white;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .back-btn {
+            text-decoration: none; color: var(--text); font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 15px; border-radius: 8px; background: #e2e8f0;
+        }
+
+        .container { display: grid; grid-template-columns: 350px 1fr; gap: 30px; max-width: 1300px; margin: auto; padding: 0 20px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); height: fit-content; }
+        h2 { margin-bottom: 20px; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; }
+        .btn-add { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
+        th { background: #f1f5f9; padding: 15px; text-align: left; font-size: 0.9rem; }
+        td { padding: 15px; border-top: 1px solid #f1f5f9; font-size: 0.9rem; }
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .actions { display: flex; gap: 8px; }
+        .action-btn { padding: 8px; border: none; border-radius: 6px; cursor: pointer; color: white; }
+        .btn-approve { background: var(--success); }
+        .btn-pending { background: var(--warning); }
+        .btn-delete { background: var(--danger); }
+
+        @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h3 style="color: var(--primary);">Manage Labs</h3>
+    </div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2><i class="fas fa-flask"></i> Add Lab</h2>
+        <input id="name" placeholder="Lab Name">
+        <input id="specialist" placeholder="Lab Specialist">
+        <input id="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Password (Min 6)">
+        <button class="btn-add" onclick="addLab()">Register Lab</button>
+    </div>
+
+    <div class="card">
+        <h2><i class="fas fa-list"></i> Lab Directory</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Lab Info</th>
+                    <th>Specialist</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="labTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if(!user || user.role !== 'admin') window.location.href = "../auth/login.html";
+
+const API_URL = "http://localhost:5000/api/admin";
+
+// --- LOAD LABS ---
+async function loadLabs() {
+    try {
+        const res = await fetch(`${API_URL}/labs`, {
+            headers: { "userid": user.id, "role": user.role }
+        });
+        const labs = await res.json();
+        const tbody = document.getElementById("labTableBody");
+        tbody.innerHTML = "";
+
+        labs.forEach(lab => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${lab.name}</strong><br><small>${lab.email}</small></td>
+                    <td>${lab.specialist}</td>
+                    <td><span class="status-pill status-${lab.status}">${lab.status}</span></td>
+                    <td class="actions">
+                        <button class="action-btn btn-approve" onclick="updateStatus('${lab.id}', 'approved')" title="Approve"><i class="fas fa-check"></i></button>
+                        <button class="action-btn btn-pending" onclick="updateStatus('${lab.id}', 'pending')" title="Pending"><i class="fas fa-clock"></i></button>
+                        <button class="action-btn btn-delete" onclick="deleteLab('${lab.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    } catch (err) { console.error(err); }
+}
+
+async function addLab() {
+    const nameInput = document.getElementById("name");
+    const specialistInput = document.getElementById("specialist");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    const name = nameInput.value;
+    const specialist = specialistInput.value;
+    const email = emailInput.value;
+    const password = passwordInput.value;
+
+    if (password.length < 6) return alert("Password must be at least 6 characters");
+
+    try {
+        const res = await fetch(`${API_URL}/add-lab`, {
+            method: "POST",
+            headers: { 
+                "Content-Type": "application/json", 
+                "userid": user.id, 
+                "role": user.role 
+            },
+            body: JSON.stringify({ name, specialist, email, password })
+        });
+        
+        const data = await res.text();
+        alert(data);
+
+        if (res.ok) {
+            nameInput.value = "";
+            specialistInput.value = "";
+            emailInput.value = "";
+            passwordInput.value = "";
+            
+            loadLabs(); 
+        }
+    } catch (err) { 
+        alert("Error adding lab"); 
+    }
+}
+
+async function updateStatus(labId, status) {
+    try {
+        const res = await fetch(`${API_URL}/update-lab-status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "userid": user.id, "role": user.role },
+            body: JSON.stringify({ labId, status })
+        });
+        const msg = await res.text();
+        alert(msg);
+        loadLabs();
+    } catch (err) { alert("Error updating status"); }
+}
+
+// --- DELETE LAB ---
+async function deleteLab(id) {
+    if(!confirm("Delete this lab permanently?")) return;
+    try {
+        const res = await fetch(`${API_URL}/delete-lab/${id}`, {
+            method: "DELETE",
+            headers: { "userid": user.id, "role": user.role }
+        });
+        const msg = await res.text();
+        alert(msg);
+        loadLabs();
+    } catch (err) { alert("Error deleting lab"); }
+}
+
+loadLabs();
+</script>
+</body>
+</html>

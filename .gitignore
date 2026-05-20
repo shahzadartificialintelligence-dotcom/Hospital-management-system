@@ -1,0 +1,45 @@
+# Node Modules
+node_modules/
+
+# Environment Files
+.env
+backend/.env
+backend/serviceAccountKey.json
+
+
+# Firebase Config
+backend/firebase/config.js
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Build Folders
+dist/
+build/
+
+# VS Code
+.vscode/
+
+# Package Lock (optional)
+package-lock.json
+
+# Temporary Files
+tmp/
+temp/
+
+# Cache
+.cache/
+
+# Uploaded Files
+uploads/
+
+# Runtime Data
+pids
+*.pid
+*.seed
+*.pid.lock

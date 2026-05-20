@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Health QR | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --bg: #f8fafc; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn { 
+            text-decoration: none; 
+            color: var(--text); 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            background: #e2e8f0; 
+            font-size: 0.9rem; 
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: #cbd5e1; }
+
+        /* --- QR CONTAINER --- */
+        .container {
+            margin-top: 50px;
+            padding: 20px;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .qr-card {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .qr-card h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: var(--text);
+        }
+
+        .qr-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        #qr img {
+            width: 300px; 
+            height: 300px;
+            border-radius: 12px;
+            padding: 10px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+        }
+
+        .patient-id-badge {
+            margin-top: 25px;
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .instruction {
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h3 style="flex-grow: 1; text-align: center; margin-right: 80px;">My Health ID</h3>
+</header>
+
+<div class="container">
+    <div class="qr-card">
+        <h2>Your Medical QR Code</h2>
+        <p>Show this to your doctor to share your medical history instantly.</p>
+        
+        <div id="qr">
+            </div>
+
+        <div class="patient-id-badge" id="id-display">
+            </div>
+
+        <div class="instruction">
+            <i class="fas fa-shield-alt"></i><br>
+            Scanning this code allows authorized doctors <br> 
+            to view your prescriptions and lab reports.
+        </div>
+    </div>
+</div>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user) {
+        window.location.href = "../auth/login.html";
+    }
+
+    const qrURL = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${user.id}`;
+
+    document.getElementById("qr").innerHTML = `<img src="${qrURL}" alt="Health QR Code">`;
+    document.getElementById("id-display").innerHTML = `<i class="fas fa-id-card"></i> ID: ${user.id}`;
+</script>
+
+</body>
+</html>

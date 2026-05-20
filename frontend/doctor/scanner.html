@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Patient QR | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; --secondary: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        .back-btn { 
+            text-decoration: none; color: var(--text); font-weight: 600; display: flex; 
+            align-items: center; gap: 8px; padding: 8px 15px; border-radius: 8px; background: #e2e8f0; 
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: #cbd5e1; }
+
+        .container { max-width: 500px; margin: auto; padding: 0 20px; text-align: center; }
+
+        #reader { 
+            width: 100%; border-radius: 20px; overflow: hidden; 
+            border: none !important; background: white; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 10px;
+        }
+
+        #reader button {
+            background: var(--primary) !important;
+            color: white !important;
+            border: none !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            cursor: pointer !important;
+            font-weight: 600 !important;
+            margin: 10px 5px !important;
+            transition: 0.2s !important;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        #reader button:hover { background: #1e40af !important; }
+        #reader img { display: block; margin: auto; max-width: 100px; opacity: 0.5; }
+
+        .result-card {
+            display: none; background: white; padding: 35px 25px; border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;
+            margin-top: 20px; animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-view {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--primary); color: white; text-decoration: none;
+            padding: 14px 35px; border-radius: 12px; font-weight: 700; font-size: 1.1rem;
+            margin-top: 20px; transition: 0.3s; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-view:hover { background: #1e40af; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4); }
+
+        .info { color: var(--secondary); margin-top: 20px; font-size: 0.95rem; line-height: 1.5; }
+        
+        .scan-window-label {
+            font-weight: 700; color: var(--primary); margin-bottom: 15px; 
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h3 style="flex-grow: 1; text-align: center; margin-right: 80px;">Smart QR Scanner</h3>
+</header>
+
+<div class="container">
+    <div class="scan-window-label" id="label-top">
+        <i class="fas fa-expand"></i> Align QR Code
+    </div>
+
+    <div id="reader"></div>
+    
+    <div id="result-area" class="result-card">
+        <div style="background: #dcfce7; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+            <i class="fas fa-check" style="color: #166534; font-size: 2rem;"></i>
+        </div>
+        <h3 style="font-size: 1.5rem; margin-bottom: 5px;">Patient Identified</h3>
+        <p class="info" id="scanned-id-text" style="font-family: monospace; font-weight: 600; color: var(--primary);"></p>
+        
+        <a href="#" id="view-details-link" class="btn-view">
+            <i class="fas fa-user-injured"></i> View Patient Details
+        </a>
+    </div>
+
+    <p class="info" id="instruction-text">
+        <i class="fas fa-camera"></i> Point your camera at the Patient's QR code <br>
+        or upload a saved QR image.
+    </p>
+</div>
+
+<script>
+    function onScanSuccess(decodedText, decodedResult) {
+        html5QrcodeScanner.clear().then(() => {
+            document.getElementById("instruction-text").style.display = "none";
+            document.getElementById("label-top").style.display = "none";
+            document.getElementById("reader").style.display = "none";
+            
+            const resultCard = document.getElementById("result-area");
+            resultCard.style.display = "block";
+            
+            document.getElementById("scanned-id-text").innerText = "ID: " + decodedText;
+            
+            const viewBtn = document.getElementById("view-details-link");
+           viewBtn.href = `patients.html?id=${decodedText}`;
+        }).catch(err => {
+            console.error("Failed to clear scanner", err);
+        });
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader", 
+        { 
+            fps: 15, 
+            qrbox: {width: 250, height: 250},
+            aspectRatio: 1.0 
+        },
+       false
+    );
+    
+    html5QrcodeScanner.render(onScanSuccess);
+</script>
+
+</body>
+</html>

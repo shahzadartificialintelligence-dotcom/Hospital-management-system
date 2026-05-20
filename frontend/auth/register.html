@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .reg-container {
+            background: var(--white);
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+            color: white;
+            padding: 40px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-panel h2 { font-size: 2rem; margin-bottom: 20px; }
+        .info-panel p { opacity: 0.9; line-height: 1.6; margin-bottom: 30px; }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .step i { font-size: 1.2rem; background: rgba(255,255,255,0.2); padding: 10px; border-radius: 50%; }
+
+        .form-section {
+            flex: 1.5;
+            padding: 40px;
+            background: var(--white);
+        }
+
+        .form-header { margin-bottom: 30px; }
+        .form-header h3 { color: var(--text-dark); font-size: 1.5rem; }
+        .form-header p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .full-width { grid-column: span 2; }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover { background: var(--primary-hover); }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .form-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        .approval-note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #92400e;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .reg-container { flex-direction: column; }
+            .info-panel { display: none; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="reg-container">
+    <div class="info-panel">
+        <h2>Join CPHR</h2>
+        <p>Your digital health identity starts here. Secure, private, and always available.</p>
+        
+        <div class="step">
+            <i class="fas fa-id-card"></i>
+            <div><strong>One-Time Setup</strong><br><small>Fill in your basic medical details.</small></div>
+        </div>
+        <div class="step">
+            <i class="fas fa-shield-check"></i>
+            <div><strong>Admin Verification</strong><br><small>We verify all records for security.</small></div>
+        </div>
+        <div class="step">
+            <i class="fas fa-envelope-open-text"></i>
+            <div><strong>Get Notified</strong><br><small>Receive your Health ID via email.</small></div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-header">
+            <h3>Create Patient Account</h3>
+            <p>Please provide accurate information for medical records.</p>
+        </div>
+
+        <form id="registerForm">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <label>Father Name</label>
+                    <input type="text" id="fatherName" placeholder="Father's Name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>CNIC / ID Number</label>
+                    <input type="text" id="cnic" placeholder="42101-XXXXXXX-X" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="phone" placeholder="03XXXXXXXXX" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="25" required>
+                </div>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select id="gender" required>
+                        <option value="">Select</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="input-group full-width">
+                    <label>Existing Conditions / Disease</label>
+                    <input type="text" id="disease" placeholder="e.g. None, Diabetes, Hypertension" required>
+                </div>
+
+                <div class="input-group full-width">
+                    <label>Permanent Address</label>
+                    <textarea id="address" rows="2" placeholder="Full Home Address" required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Email (Gmail only)</label>
+                    <input type="email" id="email" placeholder="example@gmail.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Min 6 characters" required>
+                </div>
+            </div>
+
+            <button type="submit" id="regBtn">Register Account</button>
+
+            <div class="approval-note">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Note:</strong> Your account will remain <strong>Pending</strong> until approved by our medical board.
+            </div>
+
+            <div class="form-footer">
+                Already have an account? <a href="login.html">Sign In</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById("regBtn");
+    btn.innerText = "Processing...";
+    btn.disabled = true;
+
+    // Data Extraction
+    const payload = {
+        name: document.getElementById("name").value,
+        fatherName: document.getElementById("fatherName").value,
+        cnic: document.getElementById("cnic").value,
+        phone: document.getElementById("phone").value,
+        age: document.getElementById("age").value,
+        gender: document.getElementById("gender").value,
+        address: document.getElementById("address").value,
+        disease: document.getElementById("disease").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        healthId: "CPHR-" + Math.floor(100000 + Math.random() * 900000),
+        role: "patient"
+    };
+
+    // Client-side Validations
+    if (payload.cnic.length < 13) { alert("Invalid CNIC length"); btn.disabled = false; return; }
+    if (payload.password.length < 6) { alert("Password too short"); btn.disabled = false; return; }
+    if (!payload.email.endsWith("@gmail.com")) { alert("Only @gmail.com is allowed"); btn.disabled = false; return; }
+
+    try {
+        const res = await fetch("http://localhost:5000/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const message = await res.text();
+
+        if (res.status === 400) {
+            alert("Registration Failed: " + message);
+        } else {
+            alert("Success: " + message);
+            document.getElementById("registerForm").reset();
+            window.location.href = "login.html"; // Redirect to login
+        }
+    } catch (err) {
+        alert("Server Error. Make sure Node.js is running.");
+    } finally {
+        btn.innerText = "Register Account";
+        btn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --primary-dark: #0e7490; --bg: #f8fafc; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { background: var(--bg); color: var(--text); }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; 
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        
+        .user-nav { display: flex; align-items: center; gap: 20px; }
+        .welcome-text { font-weight: 500; font-size: 0.95rem; color: #64748b; }
+        .welcome-text b { color: var(--text); }
+
+        .logout-btn {
+            background: #fee2e2; color: #dc2626; border: none;
+            padding: 8px 15px; border-radius: 8px; font-weight: 600;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .logout-btn:hover { background: #fecaca; }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        .hero-section { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 40px; border-radius: 20px; color: white; margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(8, 145, 178, 0.2);
+        }
+        .hero-section h1 { font-size: 1.8rem; margin-bottom: 10px; }
+        .hero-section p { opacity: 0.9; font-size: 1rem; }
+
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px; 
+        }
+
+        .menu-card {
+            background: white; padding: 30px; border-radius: 15px;
+            text-decoration: none; color: var(--text);
+            display: flex; flex-direction: column; align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e2e8f0; text-align: center;
+        }
+        .menu-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-color: var(--primary);
+        }
+        .menu-card i { 
+            font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; 
+            background: #ecfeff; width: 80px; height: 80px; 
+            display: flex; align-items: center; justify-content: center; border-radius: 50%;
+        }
+        .menu-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .menu-card p { font-size: 0.9rem; color: #64748b; line-height: 1.4; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">CPHR <span style="font-weight: 300; color: #94a3b8;">Patient</span></div>
+    <div class="user-nav">
+        <span class="welcome-text">Welcome, <b id="userName">Patient</b></span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="hero-section">
+        <h1 id="heroGreeting">Good Day!</h1>
+        <p>Manage your medical records, profile, and digital health ID from one secure place.</p>
+    </div>
+
+    <div class="menu-grid">
+        <a href="profile.html" class="menu-card">
+            <i class="fas fa-user-circle"></i>
+            <h3>My Profile</h3>
+            <p>Update your personal information and contact details.</p>
+        </a>
+
+        <a href="records.html" class="menu-card">
+            <i class="fas fa-file-medical"></i>
+            <h3>Medical Records</h3>
+            <p>View your prescriptions, lab reports, and doctor notes.</p>
+        </a>
+
+        <a href="qr.html" class="menu-card">
+            <i class="fas fa-qrcode"></i>
+            <h3>My Health ID</h3>
+            <p>Show your QR code to doctors for quick access to your history.</p>
+        </a>
+    </div>
+</div>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || user.role !== "patient") {
+        alert("Access Denied. Please login.");
+        window.location.href = "../auth/login.html";
+    }
+
+    document.getElementById("userName").innerText = user.name || "Patient";
+    
+    const hours = new Date().getHours();
+    const greeting = hours < 12 ? "Good Morning" : hours < 17 ? "Good Afternoon" : "Good Evening";
+    document.getElementById("heroGreeting").innerText = `${greeting}, ${user.name.split(' ')[0]}!`;
+
+    function logout() {
+        if(confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem("user");
+            window.location.href = "../auth/login.html";
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Dashboard | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --secondary: #06b6d4; --bg: #f8fafc; --text: #1e293b; --danger: #ef4444; --success: #10b981; --warning: #f59e0b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .lab-name { color: var(--primary); }
+        .header-right { display: flex; gap: 12px; }
+
+        .btn-profile, .btn-logout {
+            padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; text-decoration: none; border: none;
+        }
+        .btn-profile { background: #e2e8f0; color: var(--text); }
+        .btn-logout { background: var(--danger); color: white; }
+
+        .container { max-width: 1000px; margin: auto; padding: 0 20px; }
+        
+        .search-section {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 25px;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .search-box { flex: 1; position: relative; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        #searchHealthId { width: 100%; padding: 12px 45px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; }
+
+        .card {
+            background: white; padding: 25px; margin-bottom: 15px; border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 5px solid var(--primary);
+            display: grid; grid-template-columns: 1fr 200px; gap: 20px; align-items: center;
+        }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .hid-badge { background: #ecfeff; color: var(--primary); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+        
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-completed { background: #dcfce7; color: #166534; }
+
+        .btn-upload { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; }
+        .btn-upload:hover { background: #0e7490; }
+
+        @media (max-width: 700px) { .card { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <i class="fas fa-microscope" style="color: var(--primary);"></i>
+        <span>Welcome, <span class="lab-name" id="labNameDisplay">Lab Specialist</span></span>
+    </div>
+    <div class="header-right">
+        <a href="profile.html" class="btn-profile"><i class="fas fa-user-cog"></i> Profile</a>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="search-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchHealthId" placeholder="Search Patient HID" value="CPHR-" oninput="searchPatient()">
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 20px;"><i class="fas fa-list-ul"></i> Assigned Tests</h2>
+    <div id="patients"></div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user || user.role !== "lab") window.location.href = "../auth/login.html";
+
+document.getElementById("labNameDisplay").innerText = user.name || "Lab";
+
+let allPatients = [];
+
+async function loadPatients() {
+    try {
+        const res = await fetch("http://localhost:5000/api/lab/tests", {
+            headers: { userid: user.id, role: user.role }
+        });
+        const data = await res.json();
+        allPatients = data;
+        renderPatients(data);
+    } catch (err) { console.log(err); }
+}
+
+function renderPatients(data) {
+    const container = document.getElementById("patients");
+    container.innerHTML = data.length === 0 ? '<div class="card"><p>No assigned tests found.</p></div>' : "";
+
+    data.forEach(p => {
+        const statusClass = p.labTest === 'completed' ? 'status-completed' : 'status-pending';
+        
+        const assignDate = p.date ? new Date(p.date).toLocaleDateString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }) : "N/A";
+
+        container.innerHTML += `
+            <div class="card">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="hid-badge">${p.healthId}</span>
+                        <small style="color: #64748b;"><i class="far fa-calendar-alt"></i> Assigned: ${assignDate}</small>
+                    </div>
+                    
+                    <h3 style="margin: 10px 0 5px;">${p.patientName}</h3>
+                    
+                    <div style="background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 10px 0;">
+                        <p style="font-size: 0.85rem; color: var(--primary); font-weight: 700;">
+                            <i class="fas fa-user-md"></i> Dr. ${p.doctorName}
+                        </p>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">
+                            <strong>Test:</strong> ${p.testName}
+                        </p>
+                    </div>
+
+                    <p style="color: #64748b; font-size: 0.85rem; line-height: 1.4;">
+                        <strong>Instructions:</strong> ${p.testDesc || 'No specific instructions provided.'}
+                    </p>
+                    
+                    <p style="margin-top:15px;">
+                        <span class="status-badge ${statusClass}">
+                            <i class="fas ${p.labTest === 'completed' ? 'fa-check-circle' : 'fa-clock'}"></i> 
+                            ${p.labTest || 'pending'}
+                        </span>
+                    </p>
+                </div>
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <button class="btn-upload" onclick="upload('${p.patientId}', '${p.prescriptionId}')">
+                        <i class="fas fa-file-medical"></i> 
+                        ${p.labTest === 'completed' ? 'Update Report' : 'Upload Report'}
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function searchPatient() {
+    let input = document.getElementById("searchHealthId");
+    let val = input.value.replace("CPHR-", "").replace(/\D/g, "").substring(0, 6);
+    input.value = "CPHR-" + val;
+
+    if (val.length < 6) { renderPatients(allPatients); return; }
+
+    const filtered = allPatients.filter(p => p.healthId === "CPHR-" + val);
+    if (filtered.length === 0) {
+        document.getElementById("patients").innerHTML = "<p style='text-align:center; padding:20px;'>Patient not found.</p>";
+    } else {
+        renderPatients(filtered);
+    }
+}
+
+function upload(patientId, presId) {
+    window.location.href = `upload-report.html?id=${patientId}&presId=${presId}`;
+}
+
+function logout() {
+    if(confirm("Logout from Lab Portal?")) {
+        localStorage.removeItem("user");
+        window.location.href = "../auth/login.html";
+    }
+}
+
+loadPatients();
+</script>
+</body>
+</html>

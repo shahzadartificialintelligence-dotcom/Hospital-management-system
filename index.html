@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPHR | Cloud Patient Record System</title>
+    <link rel="icon" type="image/png" href="assets/images/favicon.jpg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #0f172a;
+            --accent: #10b981;
+            --light-bg: #f8fafc;
+            --text-main: #334155;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        nav {
+            background: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: var(--secondary);
+            margin-left: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .hero {
+            padding: 80px 5%;
+            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero-image img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #64748b;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: #1d4ed8;
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            margin-left: 15px;
+        }
+
+        .features {
+            padding: 100px 5%;
+            text-align: center;
+        }
+
+        .section-title {
+            margin-bottom: 60px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 40px 30px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        footer {
+            background: var(--secondary);
+            color: #94a3b8;
+            padding: 60px 5% 30px;
+            text-align: center;
+        }
+
+        .footer-line {
+            border-top: 1px solid #334155;
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; }
+            h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#" class="logo">
+        <i class="fas fa-heart-pulse"></i> CPHR
+    </a>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="frontend/auth/login.html">Portal</a>
+        <a href="frontend/auth/register.html">Join Us</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Modern Health Records, <span style="color: var(--primary);">Simplified.</span></h1>
+        <p>A secure, cloud-based ecosystem connecting patients, doctors, and laboratories in real-time. Experience the future of digital healthcare.</p>
+        <div class="hero-btns">
+            <a href="frontend/auth/login.html" class="btn btn-primary">Get Started</a>
+            <a href="#features" class="btn btn-outline">Learn More</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Medical Technology">
+    </div>
+</section>
+
+<div class="features" id="features">
+    <div class="section-title">
+        <h2>One Platform. Four Perspectives.</h2>
+        <p>Tailored interfaces designed for every member of the healthcare journey.</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="card">
+            <i class="fas fa-user-injured"></i>
+            <h3>Patients</h3>
+            <p>Access your complete medical history, lab results, and prescriptions from any device.</p>
+        </div>
+
+        <div class="card">
+            <i class="fas fa-user-md"></i>
+            <h3>Doctors</h3>
+            <p>Make informed decisions with instant access to patient records and seamless digital charting.</p>
+        </div>
+
+        <div class="card">
+            <i class="fas fa-microscope"></i>
+            <h3>Labs</h3>
+            <p>Directly upload diagnostics and imaging reports to patient profiles with instant notifications.</p>
+        </div>
+
+        <div class="card">
+            <i class="fas fa-shield-halved"></i>
+            <h3>Admin</h3>
+            <p>Powerful tools for user verification, hospital management, and system-wide security audits.</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <h2 style="color: white; margin-bottom: 10px;">CPHR</h2>
+        <p>Ensuring your health data is always within reach and securely protected.</p>
+    </div>
+    <div class="footer-line">
+        &copy; 2026 Cloud Patient Record System. All rights reserved.
+    </div>
+</footer>
+
+</body>
+</html>

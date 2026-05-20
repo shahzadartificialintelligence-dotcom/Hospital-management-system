@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Lab Report | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --bg: #f8fafc; --text: #1e293b; --success: #10b981; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background: white; padding: 15px 5%; display: flex; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        .back-btn {
+            text-decoration: none; color: var(--text); font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 15px; border-radius: 8px; background: #e2e8f0; transition: 0.2s;
+        }
+        .back-btn:hover { background: #cbd5e1; }
+
+        .container { max-width: 600px; margin: auto; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        h2 { margin-bottom: 20px; font-size: 1.4rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #64748b; }
+
+        textarea {
+            width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; 
+            outline: none; font-size: 1rem; background: #fcfdfe; min-height: 120px; resize: vertical;
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            width: 100%; padding: 10px; border: 2px dashed #e2e8f0; border-radius: 8px;
+            margin-bottom: 25px; cursor: pointer; background: #f8fafc;
+        }
+
+        .btn-upload {
+            width: 100%; padding: 14px; border: none; border-radius: 8px; 
+            background: var(--success); color: white; font-weight: 700; 
+            cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-upload:hover { background: #059669; }
+        .processing { background: #94a3b8 !important; cursor: not-allowed; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2><i class="fas fa-file-medical"></i> Upload Lab Report</h2>
+        
+        <label>Report Observations / Summary</label>
+        <textarea id="report" placeholder="Enter findings, ranges, or doctor notes..."></textarea>
+
+        <label>Attach Report (Image or PDF)</label>
+        <input type="file" id="file" accept="image/*,application/pdf">
+
+        <button id="uploadBtn" class="btn-upload" onclick="upload()">
+            <i class="fas fa-cloud-upload-alt"></i> Upload & Complete
+        </button>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user || user.role !== "lab") window.location.href = "../auth/login.html";
+
+const urlParams = new URLSearchParams(window.location.search);
+const patientId = urlParams.get("id");
+const prescriptionId = urlParams.get("presId");
+
+let fileBase64 = null;
+let fileType = null;
+let fileReady = false;
+
+
+function compressImage(file, callback) {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function (event) {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            let width = img.width;
+            let height = img.height;
+            const MAX_WIDTH = 800;
+            if (width > MAX_WIDTH) {
+                height = Math.round((height * MAX_WIDTH) / width);
+                width = MAX_WIDTH;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.6);
+            callback(compressed);
+        };
+    };
+}
+
+document.getElementById("file").addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    fileType = file.type;
+    fileReady = false;
+    const btn = document.getElementById("uploadBtn");
+    btn.classList.add("processing");
+    btn.innerText = "Processing File...";
+
+    if (file.type.startsWith("image/")) {
+        compressImage(file, (compressed) => {
+            fileBase64 = compressed;
+            fileReady = true;
+            btn.classList.remove("processing");
+            btn.innerHTML = '<i class="fas fa-check"></i> Image Ready';
+        });
+    } else if (file.type === "application/pdf") {
+        const reader = new FileReader();
+        reader.onload = () => {
+            fileBase64 = reader.result.toString();
+            fileReady = true;
+            btn.classList.remove("processing");
+            btn.innerHTML = '<i class="fas fa-check"></i> PDF Ready';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        alert("Only image or PDF allowed");
+        this.value = "";
+    }
+});
+
+async function upload() {
+    const reportText = document.getElementById("report").value;
+
+    if (!patientId || !prescriptionId) {
+        alert("Patient or Prescription reference missing.");
+        return;
+    }
+
+    if (!fileReady) {
+        alert("Please select and wait for the file to process.");
+        return;
+    }
+
+    const btn = document.getElementById("uploadBtn");
+    btn.innerText = "Uploading...";
+    btn.disabled = true;
+
+    try {
+        const res1 = await fetch("http://localhost:5000/api/lab/upload-report", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                userid: user.id,
+                role: user.role
+            },
+            body: JSON.stringify({
+                patientId,
+                prescriptionId,
+                labName: user.name,
+                reportText: reportText || "No additional notes",
+                fileBase64: fileBase64,
+                fileType: fileType
+            })
+        });
+
+        if (!res1.ok) throw new Error("Report upload failed");
+
+        const res2 = await fetch("http://localhost:5000/api/lab/update-status", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                userid: user.id,
+                role: user.role
+            },
+            body: JSON.stringify({ 
+                patientId, 
+                labId: user.id,
+                prescriptionId: prescriptionId 
+            })
+        });
+
+        if (!res2.ok) throw new Error("Status update failed");
+
+        await fetch("http://localhost:5000/api/lab/send-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", userid: user.id, role: user.role },
+            body: JSON.stringify({ patientId })
+        });
+
+        alert("Success: Report uploaded and patient notified.");
+        window.location.href = "dashboard.html";
+
+    } catch (err) {
+        alert("Error: " + err.message);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Try Again';
+    }
+}
+</script>
+
+</body>
+</html>

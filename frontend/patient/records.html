@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medical History | CPHR</title>
+    <link rel="icon" type="image/png" href="../assets/images/favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0891b2; --secondary: #64748b; --bg: #f8fafc; --text: #1e293b; --success: #22c55e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+        header { background: white; padding: 15px 5%; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .back-btn { text-decoration: none; color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: #e2e8f0; font-size: 0.9rem; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .record-card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; margin-bottom: 25px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .card-header { background: #f1f5f9; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; }
+        .date-tag { font-size: 0.85rem; font-weight: 700; color: var(--secondary); background: white; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .content-body { padding: 20px; }
+        .info-box { display: flex; gap: 15px; margin-bottom: 20px; }
+        .info-box i { font-size: 1.5rem; color: var(--primary); margin-top: 3px; }
+        .info-text h4 { font-size: 0.8rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .info-text p { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+        .info-text span { font-size: 0.85rem; color: #64748b; display: block; margin-top: 2px; }
+        .prescription-section { background: #f0fdfa; border: 1px solid #ccfbf1; padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .prescription-section h4 { color: #0d9488; font-size: 0.9rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .lab-section { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 12px; }
+        .lab-section h4 { color: var(--primary); font-size: 0.9rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .status-completed { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef9c3; color: #854d0e; }
+        .btn-download { margin-top: 15px; width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
+        .no-data { text-align: center; padding: 50px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    <h3 style="flex-grow: 1;">Medical History</h3>
+</header>
+
+<div class="container" id="records-container">
+    <div class="no-data"><i class="fas fa-circle-notch fa-spin fa-2x"></i><br><br>Fetching your records...</div>
+</div>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) window.location.href = "../auth/login.html";
+
+    function safe(val) {
+        return (!val || val === "null" || val === "undefined") ? "Not available" : val;
+    }
+
+    async function fetchRecords() {
+        const container = document.getElementById("records-container");
+        try {
+            const res = await fetch("http://localhost:5000/api/patient/records", {
+                headers: { "userid": user.id, "role": user.role }
+            });
+
+            if (!res.ok) throw new Error("Failed to fetch data");
+            const data = await res.json();
+            console.log("Debug Data:", data); 
+
+            if (data.length === 0) {
+                container.innerHTML = `<div class="no-data"><i class="fas fa-folder-open fa-3x"></i><br><br>No medical records found.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            data.forEach(r => {
+                const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : "N/A";
+                const isDone = !!r.fileBase64;
+
+                container.innerHTML += `
+                    <div class="record-card">
+                        <div class="card-header">
+                            <span class="date-tag"><i class="far fa-calendar-alt"></i> ${dateStr}</span>
+                            <span class="status-pill ${isDone ? 'status-completed' : 'status-pending'}">
+                                ${isDone ? '<i class="fas fa-check-circle"></i> Completed' : '<i class="fas fa-clock"></i> Pending'}
+                            </span>
+                        </div>
+                        
+                        <div class="content-body">
+                            <div class="info-box">
+                                <i class="fas fa-user-md"></i>
+                                <div class="info-text">
+                                    <h4>Consulting Doctor</h4>
+                                    <p>${safe(r.doctorName)}</p>
+                                    <span>${safe(r.speciality)} | Contact: ${safe(r.phone)}</span>
+                                </div>
+                            </div>
+
+                            <div class="prescription-section">
+                                <h4><i class="fas fa-file-medical"></i> Diagnosis & Prescription</h4>
+                                <p><strong>Disease:</strong> ${safe(r.disease)}</p>
+                                <p style="margin-top:5px; font-size:0.9rem; color:#475569;">${safe(r.description)}</p>
+                            </div>
+
+                            <div class="lab-section">
+                                <h4><i class="fas fa-microscope"></i> Lab Report</h4>
+                                <p><strong>Test:</strong> ${safe(r.testName)}</p>
+                                <p><strong>Summary:</strong> ${safe(r.reportText)}</p>
+                                
+                                ${r.fileBase64 ? `
+                                    <a href="${r.fileBase64}" download="Report_${r.recordId}.jpg" class="btn-download">
+                                        <i class="fas fa-download"></i> Download Report File
+                                    </a>
+                                ` : '<p style="margin-top:10px; color:#94a3b8; font-size:0.85rem;">Report file is being processed.</p>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } catch (err) {
+            container.innerHTML = `<div class="no-data" style="color:red;">Error loading records. Please check connection.</div>`;
+        }
+    }
+
+    fetchRecords();
+</script>
+
+</body>
+</html>
